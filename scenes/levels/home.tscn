@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3 uid="uid://c0drukhome0001"]
+
+[ext_resource type="PackedScene" path="res://assets/models/apartment.glb" id="1_apartment"]
+[ext_resource type="Script" path="res://scripts/overview_camera.gd" id="2_camscript"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_home"]
+sky_top_color = Color(0.13, 0.17, 0.25, 1)
+sky_horizon_color = Color(0.35, 0.3, 0.28, 1)
+ground_bottom_color = Color(0.06, 0.06, 0.07, 1)
+ground_horizon_color = Color(0.22, 0.18, 0.16, 1)
+
+[sub_resource type="Sky" id="Sky_home"]
+sky_material = SubResource("SkyMaterial_home")
+
+[sub_resource type="Environment" id="Environment_home"]
+background_mode = 2
+sky = SubResource("Sky_home")
+ambient_light_source = 3
+ambient_light_color = Color(0.6, 0.54, 0.48, 1)
+ambient_light_energy = 0.45
+fog_enabled = true
+fog_light_color = Color(0.22, 0.2, 0.2, 1)
+fog_density = 0.01
+
+[node name="Home" type="Node3D"]
+
+[node name="Apartment" parent="." instance=ExtResource("1_apartment")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_home")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.82, -0.32, 0.47, 0, 0.83, 0.56, -0.57, -0.46, 0.68, 4, 8, 4)
+light_color = Color(0.88, 0.8, 0.7, 1)
+light_energy = 0.9
+shadow_enabled = true
+
+[node name="OverviewCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 9, 13.5)
+current = true
+fov = 50.0
+script = ExtResource("2_camscript")
+look_at_target = Vector3(2.7, 0.7, 4.3)

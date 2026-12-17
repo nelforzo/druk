@@ -1,6 +1,5 @@
 extends Node3D
-## Boot scene for druk. M0: verifies the project opens and runs.
-## Later milestones load the playable level here.
+## Boot scene for druk. Loads the first scenario (the apartment interior).
 
 
 func _ready() -> void:
