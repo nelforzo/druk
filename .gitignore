@@ -1,0 +1,12 @@
+# Godot 4
+.godot/
+*.translation
+export_presets.cfg
+*.tmp
+
+# OS
+.DS_Store
+
+# Blender
+*.blend1
+*.blend2
