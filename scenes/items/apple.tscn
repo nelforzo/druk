@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3 uid="uid://c0drukapple0001"]
+
+[ext_resource type="Script" path="res://scripts/systems/pickup_item.gd" id="1_pickup"]
+
+[sub_resource type="SphereMesh" id="Mesh_apple"]
+radius = 0.062
+height = 0.13
+
+[sub_resource type="BoxMesh" id="Mesh_stem"]
+size = Vector3(0.012, 0.04, 0.012)
+
+[sub_resource type="StandardMaterial3D" id="Mat_stem"]
+albedo_color = Color(0.25, 0.16, 0.08, 1)
+roughness = 0.9
+
+[node name="Pickup" type="Node3D"]
+script = ExtResource("1_pickup")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_apple")
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("Mesh_stem")
+surface_material_override/0 = SubResource("Mat_stem")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://c0drukhome0001"]
+[gd_scene load_steps=15 format=3 uid="uid://c0drukhome0001"]
 
 [ext_resource type="PackedScene" path="res://assets/models/apartment.glb" id="1_apartment"]
 [ext_resource type="Script" path="res://scripts/overview_camera.gd" id="2_camscript"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="7_pickup"]
 [ext_resource type="Script" path="res://scripts/systems/exit_trigger.gd" id="8_exit"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="9_hud"]
+[ext_resource type="PackedScene" path="res://scenes/items/apple.tscn" id="10_apple"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_home"]
 sky_top_color = Color(0.13, 0.17, 0.25, 1)
@@ -196,6 +197,14 @@ item_id = "note"
 item_name = "Note"
 description = "A note in your own handwriting: 'Spare key is on the study desk.'"
 tint = Color(0.92, 0.88, 0.78, 1)
+spin = false
+
+[node name="PickupApple" parent="." instance=ExtResource("10_apple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.82, 0.425, 4.72)
+item_id = "apple"
+item_name = "Red Apple"
+description = "A red apple. It looks fresh."
+tint = Color(0.78, 0.09, 0.07, 1)
 spin = false
 
 [node name="ExitTrigger" type="Area3D" parent="."]
