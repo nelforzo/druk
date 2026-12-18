@@ -42,9 +42,9 @@ There are no firearms in the setting and none in the game. The protagonist is no
 
 ### Camera
 
-- **Modern third-person follow camera** (over-the-shoulder / trailing), not fixed cinematic angles.
-- Smooth follow with collision avoidance against walls.
-- On mobile: drag on the screen to orbit, auto-recenter behind the character while moving.
+- **First-person camera** at head height, free mouse-look with pitch clamping.
+- Movement is relative to camera yaw; interaction is aimed with the camera forward direction.
+- On mobile: drag on the right side of the screen to look around.
 
 ### Controls (simple by design)
 
@@ -207,7 +207,7 @@ druk/
 ## 9. Milestones
 
 - **M0 — Spec & skeleton:** repo docs committed, Godot project boots to an empty test scene, input map and folder layout in place.
-- **M1 — Player & camera:** third-person character controller (walk/jog/sprint/dodge/interact), follow camera with collision, works with keyboard/mouse and touch.
+- **M1 — Player & camera:** first-person character controller (walk/jog/sprint/dodge/interact), mouse/touch look, works with keyboard/mouse and touch.
 - **M2 — Home greybox & interaction:** greyboxed home spaces, interactables (doors, containers, pickups), inventory and examine UI, save/checkpoint.
 - **M3 — Puzzle chain & enemy:** full home puzzle chain, one enemy with patrol/investigate/chase/attack, improvised melee tool and stamina/health.
 - **M4 — Street & slice polish:** street segment, home→street transition checkpoint, art pass (Blender kit + textures), audio, slice end screen.
@@ -218,7 +218,7 @@ druk/
 ## 10. Decisions locked
 
 - Engine: **Godot 4.8**; modeling: **Blender 5.3.1 via scripted `bpy`**, manual refinement allowed.
-- Camera: **modern third-person follow**.
+- Camera: **first-person**.
 - Combat: **limited, improvised melee only; no firearms**.
 - Setting: **regular Japanese residential neighborhood**; protagonist is an ordinary civilian.
 - Opening: **small Japanese home**, then **out to the street**.

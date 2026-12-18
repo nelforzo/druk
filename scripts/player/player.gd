@@ -1,8 +1,8 @@
 extends CharacterBody3D
-## Third-person player controller for druk (M1).
+## First-person player controller for druk.
 ##
-## Desktop: WASD/arrows move, mouse orbits camera, Shift sprint, Space dodge,
-## E interact, J attack, Tab inventory (stub), Esc toggles mouse capture.
+## Desktop: WASD/arrows move, mouse looks, Shift sprint, Space dodge,
+## E interact, J attack, Tab inventory, Esc toggles mouse capture.
 ## Touch: touch_controls.gd drives touch_move / add_touch_look / request_*.
 
 signal interacted(target: Object)
@@ -20,8 +20,9 @@ signal attacked(target: Object)
 @export_group("Camera")
 @export var mouse_sensitivity := 0.0024
 @export var touch_look_sensitivity := 0.006
-@export var min_pitch_deg := -65.0
-@export var max_pitch_deg := 10.0
+@export var min_pitch_deg := -80.0
+@export var max_pitch_deg := 80.0
+@export var interact_range := 2.3
 
 @export_group("Stamina / Dodge")
 @export var max_stamina := 100.0
@@ -34,12 +35,11 @@ signal attacked(target: Object)
 
 @onready var visual: Node3D = $Visual
 @onready var camera_pivot: Node3D = $CameraPivot
-@onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
-@onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
-@onready var interact_ray: RayCast3D = $Visual/InteractRay
+@onready var camera: Camera3D = $CameraPivot/Camera3D
+@onready var interact_ray: RayCast3D = $CameraPivot/Camera3D/InteractRay
 
 var camera_yaw := 0.0
-var camera_pitch := deg_to_rad(-18.0)
+var camera_pitch := 0.0
 
 # external (touch) inputs
 var touch_move := Vector2.ZERO
@@ -60,7 +60,7 @@ var _focus_target: Node = null
 func _ready() -> void:
 	add_to_group("player")
 	stamina = max_stamina
-	spring_arm.add_excluded_object(self)
+	visual.visible = false
 	camera.current = true
 	if GameState.has_save:
 		global_position = GameState.checkpoint_pos
@@ -68,7 +68,7 @@ func _ready() -> void:
 	else:
 		GameState.save_game(global_position, camera_yaw)
 	camera_pivot.rotation.y = camera_yaw
-	spring_arm.rotation.x = camera_pitch
+	camera.rotation.x = camera_pitch
 	if not DisplayServer.is_touchscreen_available():
 		set_mouse_captured(true)
 
@@ -91,7 +91,7 @@ func _look(delta: Vector2) -> void:
 	camera_yaw += delta.x
 	camera_pitch = clampf(camera_pitch + delta.y, deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
 	camera_pivot.rotation.y = camera_yaw
-	spring_arm.rotation.x = camera_pitch
+	camera.rotation.x = camera_pitch
 
 
 # --- external API used by touch_controls.gd -------------------------------
@@ -101,7 +101,7 @@ func set_touch_move(v: Vector2) -> void:
 
 
 func add_touch_look(relative: Vector2) -> void:
-	_look(relative * touch_look_sensitivity)
+	_look(-relative * touch_look_sensitivity)
 
 
 func request_interact() -> void:
@@ -165,11 +165,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		stamina = minf(stamina + stamina_regen * delta, max_stamina)
 
-	# face movement direction (visual model front is -Z)
-	if move_dir.length() > 0.05 and _dodge_timer <= 0.0:
-		var target_yaw := atan2(-move_dir.x, -move_dir.z)
-		visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
-
 	_update_interaction_focus()
 
 	# one-shot actions
@@ -190,7 +185,7 @@ func _try_dodge(move_dir: Vector3) -> void:
 	if move_dir.length() > 0.1:
 		_dodge_dir = move_dir.normalized()
 	else:
-		_dodge_dir = -visual.global_transform.basis.z
+		_dodge_dir = -camera.global_transform.basis.z
 	_dodge_dir.y = 0.0
 	_dodge_dir = _dodge_dir.normalized()
 	_dodge_timer = dodge_time
@@ -200,9 +195,8 @@ func _try_dodge(move_dir: Vector3) -> void:
 
 func _update_interaction_focus() -> void:
 	_focus_target = null
-	var origin := global_position + Vector3(0.0, 1.1, 0.0)
-	var facing := -visual.global_transform.basis.z
-	facing.y = 0.0
+	var origin := camera.global_position
+	var facing := -camera.global_transform.basis.z
 	if facing.length() > 0.001:
 		facing = facing.normalized()
 	var best_score := INF
@@ -210,18 +204,17 @@ func _update_interaction_focus() -> void:
 		if not (node is Node3D) or not node.has_method("get_interact_prompt"):
 			continue
 		var delta: Vector3 = node.global_position - origin
-		var flat := Vector3(delta.x, 0.0, delta.z)
-		var dist := flat.length()
-		if dist > 2.0:
+		var dist := delta.length()
+		if dist > interact_range:
 			continue
 		var prompt: String = node.get_interact_prompt(self)
 		if prompt == "":
 			continue
-		if dist > 0.75:
-			var dir := flat / dist
-			if facing.dot(dir) < 0.1:
-				continue
-		var score := dist - facing.dot(flat.normalized() if dist > 0.001 else Vector3.ZERO) * 0.6
+		var dir := delta / dist if dist > 0.001 else Vector3.ZERO
+		var dot := facing.dot(dir)
+		if dist > 0.65 and dot < 0.25:
+			continue
+		var score := dist - dot * 0.8
 		if score < best_score:
 			best_score = score
 			_focus_target = node
