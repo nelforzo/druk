@@ -1,10 +1,14 @@
-[gd_scene load_steps=8 format=3 uid="uid://c0drukhome0001"]
+[gd_scene load_steps=14 format=3 uid="uid://c0drukhome0001"]
 
 [ext_resource type="PackedScene" path="res://assets/models/apartment.glb" id="1_apartment"]
 [ext_resource type="Script" path="res://scripts/overview_camera.gd" id="2_camscript"]
 [ext_resource type="Script" path="res://scripts/systems/apartment_collision.gd" id="3_collision"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="5_touch"]
+[ext_resource type="Script" path="res://scripts/systems/door.gd" id="6_door"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="7_pickup"]
+[ext_resource type="Script" path="res://scripts/systems/exit_trigger.gd" id="8_exit"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="9_hud"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_home"]
 sky_top_color = Color(0.13, 0.17, 0.25, 1)
@@ -24,6 +28,9 @@ ambient_light_energy = 0.45
 fog_enabled = true
 fog_light_color = Color(0.22, 0.2, 0.2, 1)
 fog_density = 0.01
+
+[sub_resource type="BoxShape3D" id="BoxShape_exit"]
+size = Vector3(2.0, 3.0, 1.8)
 
 [node name="Home" type="Node3D"]
 script = ExtResource("3_collision")
@@ -79,3 +86,123 @@ look_at_target = Vector3(2.7, 0.7, 4.3)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.05, 3.1)
 
 [node name="TouchControls" parent="." instance=ExtResource("5_touch")]
+
+[node name="HUD" parent="." instance=ExtResource("9_hud")]
+
+[node name="DoorFront" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 1, 7.59)
+script = ExtResource("6_door")
+door_id = "front"
+display_name = "front door"
+mesh_path = NodePath("../Apartment/door_front")
+hinge = Vector3(2.92, 0, 7.59)
+swing_degrees = -100.0
+lock_item = "front_door_key"
+
+[node name="DoorBath" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 1, 1.5)
+script = ExtResource("6_door")
+door_id = "bath"
+display_name = "bath door"
+mesh_path = NodePath("../Apartment/door_bath")
+handle_paths = Array[NodePath]([NodePath("../Apartment/door_bath_handle")])
+hinge = Vector3(3.8, 0, 1.5)
+swing_degrees = -95.0
+
+[node name="DoorWC" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.48, 1, 2.3)
+script = ExtResource("6_door")
+door_id = "wc"
+display_name = "WC door"
+mesh_path = NodePath("../Apartment/door_wc")
+handle_paths = Array[NodePath]([NodePath("../Apartment/door_wc_handle")])
+hinge = Vector3(4.48, 0, 2.0)
+swing_degrees = 95.0
+
+[node name="DoorStorage" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.62, 1, 6.2)
+script = ExtResource("6_door")
+door_id = "storage"
+display_name = "storage door"
+mesh_path = NodePath("../Apartment/door_storage")
+handle_paths = Array[NodePath]([NodePath("../Apartment/door_storage_handle")])
+hinge = Vector3(3.62, 0, 5.98)
+swing_degrees = 95.0
+
+[node name="RoomSlideA" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.915, 1, 2.32)
+script = ExtResource("6_door")
+door_id = "room_a"
+display_name = "sliding door"
+mode = 1
+mesh_path = NodePath("../Apartment/slide_room_a")
+slide_axis = Vector3(-1, 0, 0)
+slide_distance = 0.66
+
+[node name="RoomSlideB" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.585, 1, 2.32)
+script = ExtResource("6_door")
+door_id = "room_b"
+display_name = "sliding door"
+mode = 1
+mesh_path = NodePath("../Apartment/slide_room_b")
+slide_axis = Vector3(1, 0, 0)
+slide_distance = 0.66
+
+[node name="ClosetSlideA" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 1, 0.635)
+script = ExtResource("6_door")
+door_id = "closet_a"
+display_name = "closet door"
+mode = 1
+mesh_path = NodePath("../Apartment/slide_closet_a")
+slide_axis = Vector3(0, 0, -1)
+slide_distance = 0.52
+
+[node name="ClosetSlideB" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 1, 1.165)
+script = ExtResource("6_door")
+door_id = "closet_b"
+display_name = "closet door"
+mode = 1
+mesh_path = NodePath("../Apartment/slide_closet_b")
+slide_axis = Vector3(0, 0, 1)
+slide_distance = 0.52
+
+[node name="PickupKey" parent="." instance=ExtResource("7_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.18, 0.79, 1.98)
+item_id = "front_door_key"
+item_name = "Front Door Key"
+description = "A small brass key. Probably opens the front door."
+tint = Color(0.85, 0.68, 0.22, 1)
+
+[node name="PickupFlashlight" parent="." instance=ExtResource("7_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 0.965, 5.5)
+item_id = "flashlight"
+item_name = "Flashlight"
+description = "A cheap flashlight. The batteries are dead."
+tint = Color(0.22, 0.23, 0.25, 1)
+
+[node name="PickupBatteries" parent="." instance=ExtResource("7_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 1.78, 0.32)
+item_id = "batteries"
+item_name = "Batteries"
+description = "Two AA batteries. They still have some charge."
+tint = Color(0.25, 0.55, 0.3, 1)
+
+[node name="PickupNote" parent="." instance=ExtResource("7_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0.39, 4.7)
+item_id = "note"
+item_name = "Note"
+description = "A note in your own handwriting: 'Spare key is on the study desk.'"
+tint = Color(0.92, 0.88, 0.78, 1)
+spin = false
+
+[node name="ExitTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.42, 1.1, 8.35)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("8_exit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExitTrigger"]
+shape = SubResource("BoxShape_exit")

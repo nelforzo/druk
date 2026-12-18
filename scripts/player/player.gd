@@ -54,6 +54,7 @@ var _dodge_timer := 0.0
 var _dodge_cd_timer := 0.0
 var _dodge_dir := Vector3.ZERO
 var _mouse_captured := false
+var _focus_target: Node = null
 
 
 func _ready() -> void:
@@ -61,13 +62,18 @@ func _ready() -> void:
 	stamina = max_stamina
 	spring_arm.add_excluded_object(self)
 	camera.current = true
+	if GameState.has_save:
+		global_position = GameState.checkpoint_pos
+		camera_yaw = GameState.checkpoint_yaw
+	else:
+		GameState.save_game(global_position, camera_yaw)
 	camera_pivot.rotation.y = camera_yaw
 	spring_arm.rotation.x = camera_pitch
 	if not DisplayServer.is_touchscreen_available():
-		_capture_mouse(true)
+		set_mouse_captured(true)
 
 
-func _capture_mouse(capture: bool) -> void:
+func set_mouse_captured(capture: bool) -> void:
 	_mouse_captured = capture
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if capture else Input.MOUSE_MODE_VISIBLE
 
@@ -76,9 +82,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and _mouse_captured:
 		_look(-event.relative * mouse_sensitivity)
 	elif event is InputEventMouseButton and event.pressed and not _mouse_captured:
-		_capture_mouse(true)
+		set_mouse_captured(true)
 	elif event.is_action_pressed("pause"):
-		_capture_mouse(not _mouse_captured)
+		set_mouse_captured(not _mouse_captured)
 
 
 func _look(delta: Vector2) -> void:
@@ -164,6 +170,8 @@ func _physics_process(delta: float) -> void:
 		var target_yaw := atan2(-move_dir.x, -move_dir.z)
 		visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
 
+	_update_interaction_focus()
+
 	# one-shot actions
 	if _req_dodge or Input.is_action_just_pressed("dodge"):
 		_req_dodge = false
@@ -190,14 +198,54 @@ func _try_dodge(move_dir: Vector3) -> void:
 	stamina = maxf(stamina - dodge_cost, 0.0)
 
 
+func _update_interaction_focus() -> void:
+	_focus_target = null
+	var origin := global_position + Vector3(0.0, 1.1, 0.0)
+	var facing := -visual.global_transform.basis.z
+	facing.y = 0.0
+	if facing.length() > 0.001:
+		facing = facing.normalized()
+	var best_score := INF
+	for node in get_tree().get_nodes_in_group("interactable"):
+		if not (node is Node3D) or not node.has_method("get_interact_prompt"):
+			continue
+		var delta: Vector3 = node.global_position - origin
+		var flat := Vector3(delta.x, 0.0, delta.z)
+		var dist := flat.length()
+		if dist > 2.0:
+			continue
+		var prompt: String = node.get_interact_prompt(self)
+		if prompt == "":
+			continue
+		if dist > 0.75:
+			var dir := flat / dist
+			if facing.dot(dir) < 0.1:
+				continue
+		var score := dist - facing.dot(flat.normalized() if dist > 0.001 else Vector3.ZERO) * 0.6
+		if score < best_score:
+			best_score = score
+			_focus_target = node
+
+
+func get_interaction_prompt() -> String:
+	if _focus_target != null and is_instance_valid(_focus_target):
+		return _focus_target.get_interact_prompt(self)
+	return ""
+
+
 func _try_interact() -> void:
+	if _focus_target != null and is_instance_valid(_focus_target):
+		var target := _focus_target
+		target.interact(self)
+		interacted.emit(target)
+		return
 	interact_ray.force_raycast_update()
 	if not interact_ray.is_colliding():
 		return
-	var target := interact_ray.get_collider()
-	if target != null and target.has_method("interact"):
-		target.interact(self)
-	interacted.emit(target)
+	var ray_target := interact_ray.get_collider()
+	if ray_target != null and ray_target.has_method("interact"):
+		ray_target.interact(self)
+	interacted.emit(ray_target)
 
 
 func _try_attack() -> void:

@@ -5,7 +5,7 @@ A low-poly 3D survival-action puzzle game. You play an ordinary civilian in a qu
 - **Engine:** Godot 4.8
 - **Assets:** Blender 5.3.1 (scripted `bpy` low-poly models → glTF)
 - **Platforms:** desktop (keyboard/mouse) and mobile (touch)
-- **Status:** M0 (project scaffold) + M1 (player controller, follow camera, touch controls) + apartment greybox scenario
+- **Status:** M0 scaffold, M1 player/camera/touch, M2 interaction/inventory/doors/save, apartment scenario
 
 See [SPEC.md](SPEC.md) for the full design and technical specification.
 

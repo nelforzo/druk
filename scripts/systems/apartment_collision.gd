@@ -4,6 +4,13 @@ extends Node3D
 
 @export var source_path: NodePath = ^"Apartment"
 
+## Door visuals get their own moving collision in door.gd.
+const SKIP_NAMES := [
+	"door_front", "door_bath", "door_bath_handle", "door_wc", "door_wc_handle",
+	"door_storage", "door_storage_handle",
+	"slide_room_a", "slide_room_b", "slide_closet_a", "slide_closet_b",
+]
+
 
 func _ready() -> void:
 	var source := get_node_or_null(source_path)
@@ -21,6 +28,8 @@ func _ready() -> void:
 	for node in source.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi.mesh == null:
+			continue
+		if mi.name in SKIP_NAMES:
 			continue
 		var shape := ConcavePolygonShape3D.new()
 		shape.set_faces(mi.mesh.get_faces())

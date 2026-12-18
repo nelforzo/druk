@@ -42,6 +42,7 @@ func _layout() -> void:
 		"interact": Vector2(w - 190, h - 100),
 		"dodge": Vector2(w - 105, h - 230),
 		"sprint": Vector2(w - 210, h - 210),
+		"bag": Vector2(56, 60),
 		"pause": Vector2(w - 44, 44),
 	}
 
@@ -123,6 +124,8 @@ func _trigger_button(name: String, index: int) -> void:
 		"sprint":
 			_sprint_index = index
 			_player.set_sprint_held(true)
+		"bag":
+			get_tree().call_group("hud", "toggle_inventory")
 		"pause":
 			pass
 
@@ -146,6 +149,7 @@ func _draw() -> void:
 		"interact": "Use",
 		"dodge": "Dodge",
 		"sprint": "Sprint",
+		"bag": "Bag",
 		"pause": "II",
 	}
 	for name in _button_rects:
