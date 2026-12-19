@@ -9,7 +9,10 @@ const SKIP_NAMES := [
 	"door_front", "door_bath", "door_bath_handle", "door_wc", "door_wc_handle",
 	"door_storage", "door_storage_handle",
 	"slide_room_a", "slide_room_b", "slide_closet_a", "slide_closet_b",
+	# thin/walk-over decor and floor details
+	"futon", "futon_pillow", "cushion_0", "cushion_1", "shoes_a", "shoes_b",
 ]
+const SKIP_PREFIXES := ["entry_groove_"]
 
 
 func _ready() -> void:
@@ -29,7 +32,13 @@ func _ready() -> void:
 		var mi := node as MeshInstance3D
 		if mi.mesh == null:
 			continue
-		if mi.name in SKIP_NAMES:
+		var skip := mi.name in SKIP_NAMES
+		if not skip:
+			for prefix in SKIP_PREFIXES:
+				if String(mi.name).begins_with(prefix):
+					skip = true
+					break
+		if skip:
 			continue
 		var shape := ConcavePolygonShape3D.new()
 		shape.set_faces(mi.mesh.get_faces())

@@ -180,21 +180,23 @@ box("floor_room", 0.07, X_ROOM_E, 0.07, Z_ROOM_S, -FLOOR_T, 0.0, F_FLOOR_ROOM, C
 # クローク
 box("floor_closet", X_ROOM_E, X_CLOSET_E, 0.07, Z_CLOSET_S, -FLOOR_T, 0.0, F_FLOOR_CLOSET, COL_FLOORS)
 # 浴室
-box("floor_bath", X_CLOSET_E, X_R, 0.07, Z_BATH_S, -FLOOR_T, 0.0, F_FLOOR_WET, COL_FLOORS)
+box("floor_bath", X_CLOSET_E, X_R, 0.07, Z_CLOSET_S, -FLOOR_T, 0.0, F_FLOOR_WET, COL_FLOORS)
 # 洗面
 box("floor_washroom", X_WASH_W, X_STEP, Z_CLOSET_S, Z_WASH_S, -FLOOR_T, 0.0, F_FLOOR_WET, COL_FLOORS)
-# WC
-box("floor_wc", X_STEP, X_R, Z_WC_N, Z_WC_S, -FLOOR_T, 0.0, F_FLOOR_WET, COL_FLOORS)
+# small filler for the enclosed cavity behind the room/closet/washroom walls
+box("floor_wash_cavity", X_ROOM_E, X_WASH_W, Z_CLOSET_S, Z_ROOM_S, -FLOOR_T, 0.0, F_FLOOR_WET, COL_FLOORS)
+# WC (extends under the duct strip so there is no void)
+box("floor_wc", X_STEP, X_R, Z_CLOSET_S, Z_WC_S, -FLOOR_T, 0.0, F_FLOOR_WET, COL_FLOORS)
 # LDK main (west strip)
 box("floor_ldk", 0.07, X_WASH_W, Z_ROOM_S, Z_LDK_S, -FLOOR_T, 0.0, F_FLOOR_LDK, COL_FLOORS)
 # LDK kitchen extension
 box("floor_kitchen", X_WASH_W, X_KITCHEN_E, Z_KITCHEN_N, Z_KITCHEN_S, -FLOOR_T, 0.0, F_FLOOR_LDK, COL_FLOORS)
 # ホール
 box("floor_hall", X_WASH_W, X_CLOSET_E, Z_HALL_N, Z_HALL_S, -FLOOR_T, 0.0, F_FLOOR_HALL, COL_FLOORS)
-# 収納
-box("floor_storage", X_CLOSET_E, X_KITCHEN_E, Z_HALL_N, Z_STORAGE_S, -FLOOR_T, 0.0, F_FLOOR_HALL, COL_FLOORS)
-# 玄関 (slightly lower step, typical genkan)
-box("floor_genkan", X_WASH_W, X_KITCHEN_E, Z_HALL_S, Z_GENKAN_S, -FLOOR_T, -0.02, F_FLOOR_GENKAN, COL_FLOORS)
+# 収納 (extended to the genkan wall so the dead corner has floor)
+box("floor_storage", X_CLOSET_E, X_KITCHEN_E, Z_HALL_N, Z_HALL_S, -FLOOR_T, 0.0, F_FLOOR_HALL, COL_FLOORS)
+# 玄関 (flush with interior floor for smooth traversal)
+box("floor_genkan", X_WASH_W, X_KITCHEN_E, Z_HALL_S, Z_GENKAN_S, -FLOOR_T, 0.0, F_FLOOR_GENKAN, COL_FLOORS)
 
 # ---------------------------------------------------------------------------
 # walls
@@ -295,13 +297,17 @@ wall_x("int_bath_south", X_CLOSET_E, X_R, Z_BATH_S, INT_T, M_WALL, COL_WALLS, [
 ])
 # closet south wall
 wall_x("int_closet_south", X_ROOM_E, X_CLOSET_E, Z_CLOSET_S, INT_T, M_WALL, COL_WALLS)
+# washroom west wall (LDK | washroom)
+wall_z("int_wash_west", Z_CLOSET_S, Z_WASH_S, X_WASH_W, INT_T, M_WALL, COL_WALLS)
 # washroom | WC wall with WC door
 wall_z("int_wc_west", Z_BATH_S, Z_WC_S, X_STEP, INT_T, M_WALL, COL_WALLS, [
     (2.00, 2.60, 0.0, 2.0),     # WC door
 ])
-# washroom south wall (washroom | LDK/kitchen), door
+# duct wall between bath and WC
+wall_x("int_wc_north", X_STEP, X_R, Z_WC_N, INT_T, M_WALL, COL_WALLS)
+# washroom south wall (washroom | LDK/kitchen), door on the west side
 wall_x("int_wash_south", X_WASH_W, X_STEP, Z_WASH_S, INT_T, M_WALL, COL_WALLS, [
-    (2.95, 3.60, 0.0, 2.0),     # washroom door
+    (2.85, 3.50, 0.0, 2.0),     # washroom door
 ])
 # LDK | hall wall with doorway
 wall_z("int_hall_west", Z_HALL_N, Z_HALL_S, X_WASH_W, INT_T, M_WALL, COL_WALLS, [
@@ -397,7 +403,7 @@ _link(front, COL_DOORS)
 box("front_frame_l", 2.86, 2.92, Z_GENKAN_S - 0.06, Z_GENKAN_S + 0.06, 0.0, 2.10, M_TRIM, COL_DOORS)
 box("front_frame_r", 3.78, 3.84, Z_GENKAN_S - 0.06, Z_GENKAN_S + 0.06, 0.0, 2.10, M_TRIM, COL_DOORS)
 box("front_frame_top", 2.86, 3.84, Z_GENKAN_S - 0.06, Z_GENKAN_S + 0.06, 2.05, 2.12, M_TRIM, COL_DOORS)
-box("front_step", 2.86, 3.84, Z_GENKAN_S, Z_GENKAN_S + 0.45, -0.06, 0.0, F_FLOOR_OUTSIDE, COL_EXTERIOR)
+# (front step removed: entry tiles are flush with the genkan floor)
 
 # ---------------------------------------------------------------------------
 # fixtures & furniture
@@ -418,11 +424,12 @@ box("wc_seat_top", 4.68, 5.04, 2.34, 2.74, 0.40, 0.45, M_WHITE, COL_FIXTURES)
 # --- 洗面 (washroom): washing machine + vanity ---
 box("washing_machine", 2.82, 3.42, 1.72, 2.32, 0.0, 0.88, M_WHITE, COL_FIXTURES)
 box("washing_machine_lid", 2.88, 3.36, 1.78, 2.26, 0.88, 0.90, M_STEEL, COL_FIXTURES)
-box("vanity", 2.80, 3.60, 2.94, 3.34, 0.0, 0.82, M_WHITE, COL_FIXTURES)
-box("vanity_top", 2.78, 3.62, 2.92, 3.36, 0.80, 0.86, M_CERAMIC, COL_FIXTURES)
-cyl("basin", 3.20, 3.14, 0.86, 0.90, 0.20, mat("basin_inner", (0.55, 0.62, 0.64), rough=0.3), COL_FIXTURES, 14)
-cyl("vanity_faucet", 3.20, 3.30, 0.86, 1.06, 0.02, M_FAUCET, COL_FIXTURES, 8)
-box("mirror", 2.90, 3.50, 3.36, 3.38, 1.10, 1.85, mat("mirror", (0.65, 0.72, 0.76), rough=0.1, metal=0.6), COL_FIXTURES)
+box("vanity", 3.58, 4.42, 2.94, 3.33, 0.0, 0.82, M_WHITE, COL_FIXTURES)
+box("vanity_top", 3.56, 4.44, 2.92, 3.34, 0.80, 0.86, M_CERAMIC, COL_FIXTURES)
+cyl("basin", 4.00, 3.14, 0.86, 0.90, 0.20, mat("basin_inner", (0.55, 0.62, 0.64), rough=0.3), COL_FIXTURES, 14)
+cyl("vanity_faucet", 4.00, 3.28, 0.86, 1.06, 0.02, M_FAUCET, COL_FIXTURES, 8)
+# mirror mounted flat on the solid wall above the vanity
+box("mirror", 3.66, 4.34, 3.325, 3.345, 1.10, 1.85, mat("mirror", (0.65, 0.72, 0.76), rough=0.1, metal=0.6), COL_FIXTURES)
 
 # --- LDK kitchen: L-shaped counter along the south/east of the kitchen nook ---
 box("kitchen_counter", X_WASH_W + 0.02, X_KITCHEN_E - 0.02, 5.20, 5.82, 0.0, 0.86, M_WOOD_LT, COL_FIXTURES)
@@ -471,7 +478,7 @@ box("storage_shelf_b", 3.68, 4.18, 5.92, 6.42, 0.55, 0.59, M_WOOD_LT, COL_FIXTUR
 # balcony
 # ---------------------------------------------------------------------------
 
-box("balcony_floor", 0.07, X_WASH_W, Z_LDK_S + 0.08, Z_BALCONY_S, -0.10, -0.02, F_FLOOR_BALCONY, COL_BALCONY)
+box("balcony_floor", 0.07, X_WASH_W, Z_LDK_S + 0.08, Z_BALCONY_S, -0.10, 0.0, F_FLOOR_BALCONY, COL_BALCONY)
 # railing: posts + top rail + slats
 rail_h = 1.05
 for i, x in enumerate([0.10, 0.72, 1.36, 2.00, 2.62]):
@@ -487,17 +494,17 @@ for i, x in enumerate([0.08, 2.60]):
 # exterior ground (entry tiles + hint of street)
 # ---------------------------------------------------------------------------
 
-box("ground_entry", X_WASH_W - 0.04, X_KITCHEN_E + 0.10, Z_GENKAN_S, Z_OUTSIDE_S, -0.20, -0.10, F_FLOOR_OUTSIDE, COL_EXTERIOR)
-# entry tile grid grooves (thin dark strips)
+box("ground_entry", X_WASH_W - 0.04, X_KITCHEN_E + 0.10, Z_GENKAN_S, Z_OUTSIDE_S, -0.10, 0.0, F_FLOOR_OUTSIDE, COL_EXTERIOR)
+# entry tile grid grooves (thin dark strips flush with the ground surface)
 for i in range(1, 4):
     gx = X_WASH_W + (i * (X_KITCHEN_E - X_WASH_W) / 4)
-    box(f"entry_groove_x_{i}", gx - 0.01, gx + 0.01, Z_GENKAN_S, Z_OUTSIDE_S, -0.10, -0.095, M_DARK, COL_EXTERIOR)
+    box(f"entry_groove_x_{i}", gx - 0.01, gx + 0.01, Z_GENKAN_S, Z_OUTSIDE_S, 0.0, 0.002, M_DARK, COL_EXTERIOR)
 for i in range(1, 5):
     gz = Z_GENKAN_S + (i * (Z_OUTSIDE_S - Z_GENKAN_S) / 5)
-    box(f"entry_groove_z_{i}", X_WASH_W - 0.04, X_KITCHEN_E + 0.10, gz - 0.01, gz + 0.01, -0.10, -0.095, M_DARK, COL_EXTERIOR)
+    box(f"entry_groove_z_{i}", X_WASH_W - 0.04, X_KITCHEN_E + 0.10, gz - 0.01, gz + 0.01, 0.0, 0.002, M_DARK, COL_EXTERIOR)
 
 # a strip of street in front of the building
-box("street_strip", -2.0, 7.5, Z_OUTSIDE_S, Z_OUTSIDE_S + 2.6, -0.22, -0.12, F_STREET, COL_EXTERIOR)
+box("street_strip", -2.0, 7.5, Z_OUTSIDE_S, Z_OUTSIDE_S + 2.6, -0.20, 0.0, F_STREET, COL_EXTERIOR)
 # exterior building base plinth
 box("plinth", X_L - 0.1, X_KITCHEN_E + 0.1, Z_N - 0.1, Z_LDK_S + 0.1, -0.25, -0.10,
     mat("plinth_concrete", (0.42, 0.41, 0.40), rough=0.95), COL_EXTERIOR)
