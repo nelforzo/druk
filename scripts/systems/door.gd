@@ -25,6 +25,10 @@ enum Mode { SWING, SLIDE }
 @export var lock_item := ""
 
 @export var open_speed := 4.0
+@export_group("Sequencing")
+## Extra delay (seconds) before this panel starts opening / closing.
+@export var open_delay := 0.0
+@export var close_delay := 0.0
 
 var _mesh: Node3D
 var _handles: Array[Node3D] = []
@@ -33,6 +37,8 @@ var _slide_bases: Dictionary = {}
 var _open := false
 var _unlocked := true
 var _anim := 0.0
+var _target := 0.0
+var _delay_token := 0
 
 
 func _ready() -> void:
@@ -51,6 +57,7 @@ func _ready() -> void:
 	_unlocked = lock_item == "" or bool(GameState.get_flag(_unlocked_flag()))
 	_open = bool(GameState.get_flag(_open_flag()))
 	_anim = 1.0 if _open else 0.0
+	_target = _anim
 
 	if mode == Mode.SWING:
 		_pivot = Node3D.new()
@@ -97,9 +104,8 @@ func _add_collision(mesh_node: Node3D) -> void:
 func _process(delta: float) -> void:
 	if _mesh == null:
 		return
-	var target := 1.0 if _open else 0.0
-	if not is_equal_approx(_anim, target):
-		_anim = move_toward(_anim, target, delta * open_speed)
+	if not is_equal_approx(_anim, _target):
+		_anim = move_toward(_anim, _target, delta * open_speed)
 		_apply_pose()
 
 
@@ -150,3 +156,13 @@ func set_open_state(open_state: bool) -> void:
 func _set_open_state(open_state: bool) -> void:
 	_open = open_state
 	GameState.set_flag(_open_flag(), _open)
+	_delay_token += 1
+	var token := _delay_token
+	var delay := open_delay if open_state else close_delay
+	if delay <= 0.0:
+		_target = 1.0 if open_state else 0.0
+		return
+	await get_tree().create_timer(delay).timeout
+	if token != _delay_token:
+		return
+	_target = 1.0 if open_state else 0.0

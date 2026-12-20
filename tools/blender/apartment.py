@@ -379,13 +379,11 @@ box("slide_closet_b", X_ROOM_E, X_ROOM_E + 0.035, 0.62, 0.90, 0.0, 2.05, M_SLIDE
 box("slide_closet_c", X_ROOM_E - 0.035, X_ROOM_E, 0.90, 1.18, 0.0, 2.05, M_SLIDE, COL_DOORS)
 box("slide_closet_d", X_ROOM_E, X_ROOM_E + 0.035, 1.17, 1.45, 0.0, 2.05, M_SLIDE, COL_DOORS)
 
-# bath door (closed, simple panel)
+# bath door (sliding panel, no protruding handle)
 box("door_bath", 3.80, 4.40, Z_BATH_S - 0.03, Z_BATH_S + 0.03, 0.0, 2.0, M_DOOR, COL_DOORS)
-box("door_bath_handle", 4.32, 4.38, Z_BATH_S - 0.07, Z_BATH_S - 0.03, 0.95, 1.05, M_STEEL, COL_DOORS)
 
-# WC door (closed)
+# WC door (sliding panel, no protruding handle)
 box("door_wc", X_STEP - 0.03, X_STEP + 0.03, 1.88, 2.48, 0.0, 2.0, M_DOOR, COL_DOORS)
-box("door_wc_handle", X_STEP - 0.07, X_STEP - 0.03, 2.34, 2.40, 0.95, 1.05, M_STEEL, COL_DOORS)
 
 # storage door (closed)
 box("door_storage", X_CLOSET_E - 0.03, X_CLOSET_E + 0.03, 5.98, 6.42, 0.0, 2.0, M_DOOR, COL_DOORS)
