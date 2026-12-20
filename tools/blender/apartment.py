@@ -391,9 +391,9 @@ box("door_wc", X_STEP - 0.03, X_STEP + 0.03, 1.88, 2.48, 0.0, 2.0, M_DOOR, COL_D
 box("door_storage", X_CLOSET_E - 0.03, X_CLOSET_E + 0.03, 5.98, 6.42, 0.0, 2.0, M_DOOR, COL_DOORS)
 box("door_storage_handle", X_CLOSET_E - 0.07, X_CLOSET_E - 0.03, 6.32, 6.38, 0.95, 1.05, M_STEEL, COL_DOORS)
 
-# front door (slightly ajar: rotated panel hinged at the west jamb)
+# front door (closed and flush with the frame; door.gd swings it on its hinge)
 pivot_x, pivot_z = 2.92, Z_GENKAN_S
-angle = math.radians(-18.0)
+angle = 0.0
 bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0))
 front = bpy.context.active_object
 front.name = "door_front"
