@@ -309,6 +309,8 @@ wall_x("int_wc_north", X_STEP, X_R, Z_WC_N, INT_T, M_WALL, COL_WALLS)
 wall_x("int_wash_south", X_WASH_W, X_STEP, Z_WASH_S, INT_T, M_WALL, COL_WALLS, [
     (2.85, 3.50, 0.0, 2.0),     # washroom door
 ])
+# kitchen | hall/storage wall behind the counter and stove
+wall_x("int_kitchen_south", X_WASH_W, X_KITCHEN_E, Z_KITCHEN_S, INT_T, M_WALL, COL_WALLS)
 # LDK | hall wall with doorway
 wall_z("int_hall_west", Z_HALL_N, Z_HALL_S, X_WASH_W, INT_T, M_WALL, COL_WALLS, [
     (5.96, 6.62, 0.0, 2.05),    # hall opening
