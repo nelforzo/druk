@@ -10,6 +10,8 @@ enum Mode { SWING, SLIDE }
 @export var mode: Mode = Mode.SWING
 @export var mesh_path: NodePath
 @export var handle_paths: Array[NodePath] = []
+## Doors sharing a non-empty set id open/close together as one action.
+@export var door_set := ""
 
 @export_group("Swing")
 @export var hinge := Vector3.ZERO
@@ -35,6 +37,8 @@ var _anim := 0.0
 
 func _ready() -> void:
 	super._ready()
+	if door_set != "":
+		add_to_group("door_set_" + door_set)
 	_mesh = get_node_or_null(mesh_path) as Node3D
 	if _mesh == null:
 		push_warning("door %s: mesh not found: %s" % [door_id, mesh_path])
@@ -129,5 +133,20 @@ func interact(player: Node) -> void:
 		GameState.show_message("Unlocked the %s. Checkpoint saved." % display_name)
 		if player:
 			GameState.save_game(player.global_position, player.camera_yaw)
-	_open = not _open
+	var new_state := not _open
+	if door_set != "":
+		for d in get_tree().get_nodes_in_group("door_set_" + door_set):
+			if d != self and d.has_method("set_open_state"):
+				d.set_open_state(new_state)
+		_set_open_state(new_state)
+	else:
+		_set_open_state(new_state)
+
+
+func set_open_state(open_state: bool) -> void:
+	_set_open_state(open_state)
+
+
+func _set_open_state(open_state: bool) -> void:
+	_open = open_state
 	GameState.set_flag(_open_flag(), _open)

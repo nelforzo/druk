@@ -14,7 +14,6 @@ var _joy_vec := Vector2.ZERO
 var _look_index := -1
 var _look_last := Vector2.ZERO
 var _sprint_index := -1
-var _crouch_index := -1
 var _button_rects: Dictionary = {}
 
 
@@ -114,10 +113,6 @@ func _on_touch_up(index: int) -> void:
 		_sprint_index = -1
 		if _player:
 			_player.set_sprint_held(false)
-	elif index == _crouch_index:
-		_crouch_index = -1
-		if _player:
-			_player.set_crouch_held(false)
 
 
 func _trigger_button(name: String, index: int) -> void:
@@ -131,8 +126,7 @@ func _trigger_button(name: String, index: int) -> void:
 		"jump":
 			_player.request_jump()
 		"crouch":
-			_crouch_index = index
-			_player.set_crouch_held(true)
+			_player.request_crouch_toggle()
 		"sprint":
 			_sprint_index = index
 			_player.set_sprint_held(true)

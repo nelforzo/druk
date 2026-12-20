@@ -1,7 +1,7 @@
 extends CharacterBody3D
 ## First-person player controller for druk.
 ##
-## Desktop: WASD/arrows move, mouse looks, Space jump, C crouch (hold),
+## Desktop: WASD/arrows move, mouse looks, Space jump, C crouch (toggle),
 ## Shift sprint, Ctrl dodge, E interact, J attack, Tab inventory, Esc toggles mouse capture.
 ## Touch: touch_controls.gd drives touch_move / add_touch_look / request_*.
 
@@ -53,12 +53,12 @@ var camera_pitch := 0.0
 # external (touch) inputs
 var touch_move := Vector2.ZERO
 var sprint_held := false
-var crouch_held := false
 # one-shot requests (touch buttons)
 var _req_interact := false
 var _req_attack := false
 var _req_dodge := false
 var _req_jump := false
+var _req_crouch_toggle := false
 var _crouched := false
 var _capsule: CapsuleShape3D
 
@@ -140,8 +140,8 @@ func set_sprint_held(held: bool) -> void:
 	sprint_held = held
 
 
-func set_crouch_held(held: bool) -> void:
-	crouch_held = held
+func request_crouch_toggle() -> void:
+	_req_crouch_toggle = true
 
 
 # --- main loop -------------------------------------------------------------
@@ -161,8 +161,10 @@ func _physics_process(delta: float) -> void:
 	if move_dir.length() > 1.0:
 		move_dir = move_dir.normalized()
 
-	# crouch (held)
-	_set_crouched(Input.is_action_pressed("crouch") or crouch_held)
+	# crouch (toggle)
+	if _req_crouch_toggle or Input.is_action_just_pressed("crouch"):
+		_req_crouch_toggle = false
+		_set_crouched(not _crouched)
 
 	var sprinting := false
 	if _dodge_timer > 0.0:
@@ -185,10 +187,12 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, target_vel.x, accel * delta)
 		velocity.z = move_toward(velocity.z, target_vel.z, accel * delta)
 
-	# jump
+	# jump (automatically stands up if crouched)
 	if _req_jump or Input.is_action_just_pressed("jump"):
 		_req_jump = false
-		if is_on_floor() and not _crouched:
+		if is_on_floor():
+			if _crouched:
+				_set_crouched(false)
 			velocity.y = jump_velocity
 
 	# gravity
