@@ -1,8 +1,8 @@
 extends CharacterBody3D
 ## First-person player controller for druk.
 ##
-## Desktop: WASD/arrows move, mouse looks, Shift sprint, Space dodge,
-## E interact, J attack, Tab inventory, Esc toggles mouse capture.
+## Desktop: WASD/arrows move, mouse looks, Space jump, C crouch (hold),
+## Shift sprint, Ctrl dodge, E interact, J attack, Tab inventory, Esc toggles mouse capture.
 ## Touch: touch_controls.gd drives touch_move / add_touch_look / request_*.
 
 signal interacted(target: Object)
@@ -16,6 +16,14 @@ signal attacked(target: Object)
 @export var deceleration := 20.0
 @export var gravity := 18.0
 @export var turn_speed := 11.0
+@export var jump_velocity := 4.8
+
+@export_group("Crouch")
+@export var crouch_speed := 1.6
+@export var stand_height := 1.7
+@export var crouch_height := 1.1
+@export var stand_camera_height := 1.6
+@export var crouch_camera_height := 1.0
 
 @export_group("Camera")
 @export var mouse_sensitivity := 0.0024
@@ -34,6 +42,7 @@ signal attacked(target: Object)
 @export var dodge_cooldown := 0.55
 
 @onready var visual: Node3D = $Visual
+@onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
 @onready var interact_ray: RayCast3D = $CameraPivot/Camera3D/InteractRay
@@ -44,10 +53,14 @@ var camera_pitch := 0.0
 # external (touch) inputs
 var touch_move := Vector2.ZERO
 var sprint_held := false
+var crouch_held := false
 # one-shot requests (touch buttons)
 var _req_interact := false
 var _req_attack := false
 var _req_dodge := false
+var _req_jump := false
+var _crouched := false
+var _capsule: CapsuleShape3D
 
 var stamina := 100.0
 var _dodge_timer := 0.0
@@ -62,6 +75,9 @@ func _ready() -> void:
 	stamina = max_stamina
 	visual.visible = false
 	camera.current = true
+	if collision_shape.shape is CapsuleShape3D:
+		_capsule = collision_shape.shape.duplicate()
+		collision_shape.shape = _capsule
 	if GameState.has_save:
 		global_position = GameState.checkpoint_pos
 		camera_yaw = GameState.checkpoint_yaw
@@ -116,8 +132,16 @@ func request_dodge() -> void:
 	_req_dodge = true
 
 
+func request_jump() -> void:
+	_req_jump = true
+
+
 func set_sprint_held(held: bool) -> void:
 	sprint_held = held
+
+
+func set_crouch_held(held: bool) -> void:
+	crouch_held = held
 
 
 # --- main loop -------------------------------------------------------------
@@ -137,6 +161,9 @@ func _physics_process(delta: float) -> void:
 	if move_dir.length() > 1.0:
 		move_dir = move_dir.normalized()
 
+	# crouch (held)
+	_set_crouched(Input.is_action_pressed("crouch") or crouch_held)
+
 	var sprinting := false
 	if _dodge_timer > 0.0:
 		_dodge_timer -= delta
@@ -144,12 +171,25 @@ func _physics_process(delta: float) -> void:
 		velocity.z = _dodge_dir.z * dodge_speed
 	else:
 		var wants_sprint := Input.is_action_pressed("sprint") or sprint_held
-		sprinting = wants_sprint and input.length() > 0.2 and stamina > 0.0
-		var target_speed := sprint_speed if sprinting else (jog_speed if input.length() > 0.2 else 0.0)
+		sprinting = wants_sprint and not _crouched and input.length() > 0.2 and stamina > 0.0
+		var target_speed := 0.0
+		if input.length() > 0.2:
+			if _crouched:
+				target_speed = crouch_speed
+			elif sprinting:
+				target_speed = sprint_speed
+			else:
+				target_speed = jog_speed
 		var target_vel := move_dir * target_speed
 		var accel := acceleration if move_dir.length() > 0.01 else deceleration
 		velocity.x = move_toward(velocity.x, target_vel.x, accel * delta)
 		velocity.z = move_toward(velocity.z, target_vel.z, accel * delta)
+
+	# jump
+	if _req_jump or Input.is_action_just_pressed("jump"):
+		_req_jump = false
+		if is_on_floor() and not _crouched:
+			velocity.y = jump_velocity
 
 	# gravity
 	if not is_on_floor():
@@ -158,6 +198,10 @@ func _physics_process(delta: float) -> void:
 		velocity.y = minf(velocity.y, 0.0)
 
 	move_and_slide()
+
+	# smooth crouch camera height
+	var target_cam_h := crouch_camera_height if _crouched else stand_camera_height
+	camera_pivot.position.y = move_toward(camera_pivot.position.y, target_cam_h, 5.0 * delta)
 
 	# stamina
 	if sprinting:
@@ -177,6 +221,17 @@ func _physics_process(delta: float) -> void:
 	if _req_attack or Input.is_action_just_pressed("attack"):
 		_req_attack = false
 		_try_attack()
+
+
+func _set_crouched(crouch: bool) -> void:
+	if crouch == _crouched:
+		return
+	# don't stand up while airborne without headroom (no ceilings yet, so safe)
+	_crouched = crouch
+	if _capsule:
+		var h := crouch_height if _crouched else stand_height
+		_capsule.height = h
+		collision_shape.position.y = h * 0.5
 
 
 func _try_dodge(move_dir: Vector3) -> void:

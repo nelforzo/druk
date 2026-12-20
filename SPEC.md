@@ -52,10 +52,12 @@ There are no firearms in the setting and none in the game. The protagonist is no
 |---|---|---|
 | Move | WASD / arrow keys | left virtual stick (or tap-to-move) |
 | Camera | Mouse | drag anywhere on the right side |
+| Jump | Space | jump button |
+| Crouch (hold) | C | crouch button |
 | Interact / pick up | E / Enter | context button |
 | Use / attack with held tool | Left click / J | action button |
 | Sprint | Shift | on stick edge / sprint button |
-| Dodge / pull away | Space (tap) | dodge button |
+| Dodge / pull away | Left Ctrl (tap) | dodge button |
 | Inventory / examine | Tab / I | menu button |
 | Pause | Esc | pause button |
 

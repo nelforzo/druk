@@ -14,6 +14,7 @@ var _joy_vec := Vector2.ZERO
 var _look_index := -1
 var _look_last := Vector2.ZERO
 var _sprint_index := -1
+var _crouch_index := -1
 var _button_rects: Dictionary = {}
 
 
@@ -38,10 +39,12 @@ func _layout() -> void:
 	var w := size.x
 	var h := size.y
 	_button_rects = {
-		"attack": Vector2(w - 90, h - 120),
-		"interact": Vector2(w - 190, h - 100),
-		"dodge": Vector2(w - 105, h - 230),
-		"sprint": Vector2(w - 210, h - 210),
+		"attack": Vector2(w - 85, h - 115),
+		"interact": Vector2(w - 180, h - 105),
+		"jump": Vector2(w - 85, h - 210),
+		"crouch": Vector2(w - 180, h - 200),
+		"dodge": Vector2(w - 85, h - 305),
+		"sprint": Vector2(w - 180, h - 295),
 		"bag": Vector2(56, 60),
 		"pause": Vector2(w - 44, 44),
 	}
@@ -111,6 +114,10 @@ func _on_touch_up(index: int) -> void:
 		_sprint_index = -1
 		if _player:
 			_player.set_sprint_held(false)
+	elif index == _crouch_index:
+		_crouch_index = -1
+		if _player:
+			_player.set_crouch_held(false)
 
 
 func _trigger_button(name: String, index: int) -> void:
@@ -121,6 +128,11 @@ func _trigger_button(name: String, index: int) -> void:
 			_player.request_interact()
 		"dodge":
 			_player.request_dodge()
+		"jump":
+			_player.request_jump()
+		"crouch":
+			_crouch_index = index
+			_player.set_crouch_held(true)
 		"sprint":
 			_sprint_index = index
 			_player.set_sprint_held(true)
@@ -147,6 +159,8 @@ func _draw() -> void:
 	var labels := {
 		"attack": "Attack",
 		"interact": "Use",
+		"jump": "Jump",
+		"crouch": "Crouch",
 		"dodge": "Dodge",
 		"sprint": "Sprint",
 		"bag": "Bag",
