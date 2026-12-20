@@ -299,9 +299,9 @@ wall_x("int_bath_south", X_CLOSET_E, X_R, Z_BATH_S, INT_T, M_WALL, COL_WALLS, [
 wall_x("int_closet_south", X_ROOM_E, X_CLOSET_E, Z_CLOSET_S, INT_T, M_WALL, COL_WALLS)
 # washroom west wall (LDK | washroom)
 wall_z("int_wash_west", Z_CLOSET_S, Z_WASH_S, X_WASH_W, INT_T, M_WALL, COL_WALLS)
-# washroom | WC wall with WC door
+# washroom | WC wall with WC door (shifted north so it clears the toilet)
 wall_z("int_wc_west", Z_BATH_S, Z_WC_S, X_STEP, INT_T, M_WALL, COL_WALLS, [
-    (2.00, 2.60, 0.0, 2.0),     # WC door
+    (1.88, 2.48, 0.0, 2.0),     # WC door
 ])
 # duct wall between bath and WC
 wall_x("int_wc_north", X_STEP, X_R, Z_WC_N, INT_T, M_WALL, COL_WALLS)
@@ -323,6 +323,8 @@ wall_x("int_storage_south", X_CLOSET_E, X_KITCHEN_E, Z_STORAGE_S, INT_T, M_WALL,
 wall_x("int_genkan_north", X_WASH_W, X_KITCHEN_E, Z_HALL_S, INT_T, M_WALL, COL_WALLS, [
     (2.86, 3.62, 0.0, 2.05),    # hall-genkan opening
 ])
+# genkan west wall (LDK | genkan)
+wall_z("int_genkan_west", Z_HALL_S, Z_GENKAN_S, X_WASH_W, INT_T, M_WALL, COL_WALLS)
 
 # ---------------------------------------------------------------------------
 # windows / glazing
@@ -371,17 +373,19 @@ box("slide_room_a", 0.55, 1.28, Z_ROOM_S - 0.035, Z_ROOM_S, 0.0, 2.05, M_SLIDE, 
 box("slide_room_b", 1.22, 1.95, Z_ROOM_S, Z_ROOM_S + 0.035, 0.0, 2.05, M_SLIDE, COL_DOORS)
 box("slide_room_trim", 0.55, 1.95, Z_ROOM_S - 0.05, Z_ROOM_S + 0.05, 2.05, 2.12, M_TRIM, COL_DOORS)
 
-# closet sliding doors
-box("slide_closet_a", X_ROOM_E - 0.035, X_ROOM_E, 0.35, 0.92, 0.0, 2.05, M_SLIDE, COL_DOORS)
-box("slide_closet_b", X_ROOM_E, X_ROOM_E + 0.035, 0.88, 1.45, 0.0, 2.05, M_SLIDE, COL_DOORS)
+# closet sliding doors: four narrow panels, two per side, stacking into wall
+box("slide_closet_a", X_ROOM_E - 0.035, X_ROOM_E, 0.35, 0.63, 0.0, 2.05, M_SLIDE, COL_DOORS)
+box("slide_closet_b", X_ROOM_E, X_ROOM_E + 0.035, 0.62, 0.90, 0.0, 2.05, M_SLIDE, COL_DOORS)
+box("slide_closet_c", X_ROOM_E - 0.035, X_ROOM_E, 0.90, 1.18, 0.0, 2.05, M_SLIDE, COL_DOORS)
+box("slide_closet_d", X_ROOM_E, X_ROOM_E + 0.035, 1.17, 1.45, 0.0, 2.05, M_SLIDE, COL_DOORS)
 
 # bath door (closed, simple panel)
 box("door_bath", 3.80, 4.40, Z_BATH_S - 0.03, Z_BATH_S + 0.03, 0.0, 2.0, M_DOOR, COL_DOORS)
 box("door_bath_handle", 4.32, 4.38, Z_BATH_S - 0.07, Z_BATH_S - 0.03, 0.95, 1.05, M_STEEL, COL_DOORS)
 
 # WC door (closed)
-box("door_wc", X_STEP - 0.03, X_STEP + 0.03, 2.00, 2.60, 0.0, 2.0, M_DOOR, COL_DOORS)
-box("door_wc_handle", X_STEP - 0.07, X_STEP - 0.03, 2.06, 2.12, 0.95, 1.05, M_STEEL, COL_DOORS)
+box("door_wc", X_STEP - 0.03, X_STEP + 0.03, 1.88, 2.48, 0.0, 2.0, M_DOOR, COL_DOORS)
+box("door_wc_handle", X_STEP - 0.07, X_STEP - 0.03, 2.34, 2.40, 0.95, 1.05, M_STEEL, COL_DOORS)
 
 # storage door (closed)
 box("door_storage", X_CLOSET_E - 0.03, X_CLOSET_E + 0.03, 5.98, 6.42, 0.0, 2.0, M_DOOR, COL_DOORS)
@@ -417,9 +421,10 @@ box("tub_apron", 3.95, 5.15, 0.80, 0.84, 0.0, 0.55, M_CERAMIC, COL_FIXTURES)
 cyl("bath_tap", 4.5, 0.18, 0.0, 0.95, 0.03, M_FAUCET, COL_FIXTURES, 8)
 
 # --- WC ---
-box("wc_tank", 4.62, 5.10, 2.05, 2.25, 0.45, 0.85, M_CERAMIC, COL_FIXTURES)
-cyl("wc_bowl", 4.86, 2.52, 0.0, 0.42, 0.20, M_CERAMIC, COL_FIXTURES, 12)
-box("wc_seat_top", 4.68, 5.04, 2.34, 2.74, 0.40, 0.45, M_WHITE, COL_FIXTURES)
+# toilet against the south wall, facing north (clear of the door on the west)
+box("wc_tank", 4.70, 5.14, 2.62, 2.86, 0.45, 0.85, M_CERAMIC, COL_FIXTURES)
+cyl("wc_bowl", 4.92, 2.35, 0.0, 0.42, 0.19, M_CERAMIC, COL_FIXTURES, 12)
+box("wc_seat_top", 4.75, 5.09, 2.16, 2.54, 0.40, 0.45, M_WHITE, COL_FIXTURES)
 
 # --- 洗面 (washroom): washing machine + vanity ---
 box("washing_machine", 2.82, 3.42, 1.72, 2.32, 0.0, 0.88, M_WHITE, COL_FIXTURES)

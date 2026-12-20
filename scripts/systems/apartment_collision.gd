@@ -8,7 +8,8 @@ extends Node3D
 const SKIP_NAMES := [
 	"door_front", "door_bath", "door_bath_handle", "door_wc", "door_wc_handle",
 	"door_storage", "door_storage_handle",
-	"slide_room_a", "slide_room_b", "slide_closet_a", "slide_closet_b",
+	"slide_room_a", "slide_room_b",
+	"slide_closet_a", "slide_closet_b", "slide_closet_c", "slide_closet_d",
 	# thin/walk-over decor and floor details
 	"futon", "futon_pillow", "cushion_0", "cushion_1", "shoes_a", "shoes_b",
 ]

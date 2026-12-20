@@ -111,13 +111,13 @@ hinge = Vector3(3.8, 0, 1.5)
 swing_degrees = -95.0
 
 [node name="DoorWC" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.48, 1, 2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.48, 1, 2.18)
 script = ExtResource("6_door")
 door_id = "wc"
 display_name = "WC door"
 mesh_path = NodePath("../Apartment/door_wc")
 handle_paths = Array[NodePath]([NodePath("../Apartment/door_wc_handle")])
-hinge = Vector3(4.48, 0, 2.0)
+hinge = Vector3(4.48, 0, 1.88)
 swing_degrees = -95.0
 
 [node name="DoorStorage" type="Node3D" parent="."]
@@ -151,24 +151,44 @@ slide_axis = Vector3(1, 0, 0)
 slide_distance = 0.66
 
 [node name="ClosetSlideA" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 1, 0.635)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 1, 0.49)
 script = ExtResource("6_door")
 door_id = "closet_a"
 display_name = "closet door"
 mode = 1
 mesh_path = NodePath("../Apartment/slide_closet_a")
 slide_axis = Vector3(0, 0, -1)
-slide_distance = 0.52
+slide_distance = 0.28
 
 [node name="ClosetSlideB" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 1, 1.165)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 1, 0.76)
 script = ExtResource("6_door")
 door_id = "closet_b"
 display_name = "closet door"
 mode = 1
 mesh_path = NodePath("../Apartment/slide_closet_b")
+slide_axis = Vector3(0, 0, -1)
+slide_distance = 0.55
+
+[node name="ClosetSlideC" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 1, 1.04)
+script = ExtResource("6_door")
+door_id = "closet_c"
+display_name = "closet door"
+mode = 1
+mesh_path = NodePath("../Apartment/slide_closet_c")
 slide_axis = Vector3(0, 0, 1)
-slide_distance = 0.52
+slide_distance = 0.55
+
+[node name="ClosetSlideD" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 1, 1.31)
+script = ExtResource("6_door")
+door_id = "closet_d"
+display_name = "closet door"
+mode = 1
+mesh_path = NodePath("../Apartment/slide_closet_d")
+slide_axis = Vector3(0, 0, 1)
+slide_distance = 0.28
 
 [node name="PickupKey" parent="." instance=ExtResource("7_pickup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.18, 0.79, 1.98)
